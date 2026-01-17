@@ -8,6 +8,7 @@
 #include <boost/beast/core.hpp>
 #include <boost/beast/websocket.hpp>
 #include <boost/asio/ip/tcp.hpp>
+#include <string>
 #include <deque>
 #include <iostream>
 #include <memory>
@@ -24,6 +25,7 @@ namespace MonitorMedia {
     beast::flat_buffer buffer_;
     std::function<void(std::shared_ptr<WebSocketSession>)> onClose_;
     std::function<void(std::shared_ptr<WebSocketSession>)> onReady_;
+    std::function<void(std::shared_ptr<WebSocketSession>, const std::string&)> onRead_;
     std::deque<std::shared_ptr<std::string>> write_queue_;
     std::mutex write_mutex_;
     std::atomic<bool> writing_{false};
@@ -31,7 +33,8 @@ namespace MonitorMedia {
   public:
     WebSocketSession(tcp::socket socket,
                      std::function<void(std::shared_ptr<WebSocketSession>)> onClose,
-                     std::function<void(std::shared_ptr<WebSocketSession>)> onReady);
+                     std::function<void(std::shared_ptr<WebSocketSession>)> onReady,
+                     std::function<void(std::shared_ptr<WebSocketSession>, const std::string&)> onRead);
 
     void run();
     bool is_open() const;

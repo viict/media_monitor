@@ -1,0 +1,8 @@
+[WebSocket]
+Enabled=1
+Port=7777
+
+[Events]
+TrackChanged=1
+SessionChanged=1
+PositionChanged=1

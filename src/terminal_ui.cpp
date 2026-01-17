@@ -173,20 +173,23 @@ namespace MonitorMedia {
     WriteWString(L"♪ Media Monitor");
     ResetColor();
 
-    std::wostringstream right;
-    right << L"WS: " << wsHost << L":" << wsPort << L"  ";
-
     SetColor(GREEN, -1, false);
-    right << "👥 " << clientCount << L" client" << (clientCount != 1 ? L"s" : L"");
 
-    std::wstring rightStr = L"WS: " + wsHost + L":" + std::to_wstring(wsPort) + L"   " + std::to_wstring(clientCount) +
+    std::wstring rightStr = L"WS: " + wsHost + L":" + std::to_wstring(wsPort) + L"  👥 " + std::to_wstring(clientCount) +
                             L" client" + (clientCount != 1 ? L"s" : L"");
-    size_t rightPos = width_ - rightStr.length() - 3;
+    if (wsHost == L"") {
+      rightStr = L"WS: Disabled";
+    }
 
+    size_t rightPos = width_ - rightStr.length() - 1;
     MoveCursor(HEADER_ROW, rightPos);
-    WriteWString(L"WS: " + wsHost + L":" + std::to_wstring(wsPort) + L"  ");
-    SetColor(GREEN, -1, false);
-    WriteWString(L"👥 " + std::to_wstring(clientCount) + L" client" + (clientCount != 1 ? L"s" : L""));
+    if (wsHost == L"") {
+      WriteWString(L"WS: Disabled");
+    } else {
+      WriteWString(L"WS: " + wsHost + L":" + std::to_wstring(wsPort) + L"  ");
+      SetColor(GREEN, -1, false);
+      WriteWString(L"👥 " + std::to_wstring(clientCount) + L" client" + (clientCount != 1 ? L"s" : L""));
+    }
     ResetColor();
   }
 
@@ -233,8 +236,9 @@ namespace MonitorMedia {
     WriteWString(L"│");
 
     if (artist != L"") {
-      MoveCursor(ARTIST_ROW, 3);
+      MoveCursor(ARTIST_ROW, 2);
       ClearLine();
+      MoveCursor(ARTIST_ROW, 3);
       SetColor(CYAN, -1, false);
       WriteWString(L"👤 " + TruncateString(artist, maxWidth - 3));
       ResetColor();
@@ -261,7 +265,13 @@ namespace MonitorMedia {
     MoveCursor(PROGRESS_ROW, 3);
     ClearLine();
 
-    int barWidth = width_ - 20;
+    if (currentSec == 0 && totalSec == 0) {
+      MoveCursor(PROGRESS_ROW, width_);
+      WriteWString(L"│");
+      return;
+    }
+
+    int barWidth = width_ - 32;
     long long filled = (totalSec > 0) ? (currentSec * barWidth) / totalSec : 0;
 
     WriteWString(L"[");
@@ -287,8 +297,16 @@ namespace MonitorMedia {
     ResetColor();
     WriteWString(L"] ");
 
-    SetColor(BLACK, -1, false);
-    WriteWString(FormatTime(currentSec) + L" / " + FormatTime(totalSec));
+    auto currentTimeStr = FormatTime(currentSec) + L" / " + FormatTime(totalSec);
+    auto space_left = 28 - static_cast<int>(currentTimeStr.length()) - 3;
+    for (int i = 0; i < space_left; i++) {
+      WriteWString(L" ");
+    }
+
+    // TODO: Improve coloring to work with light and dark themes
+    // SetColor(BLACK, -1, false);
+    ResetColor();
+    WriteWString(currentTimeStr);
 
     ResetColor();
     WriteWString(L" │");

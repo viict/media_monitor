@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Now Playing - Stream Overlay</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: transparent;
+            overflow: hidden;
+            cursor: default;
+        }
+
+        .container {
+            padding: 40px;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="musicContainer">
+        <div class="music-card">
+            <div class="title" id="status">Connecting...</div>
+
+            <button id="request-info">Get Current Media</button>
+            
+            <button id="ping">Ping</button>
+            
+            <button id="show-all">Show All Messages</button>
+            
+            <div id="log">
+                
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ws = new WebSocket('ws://localhost:7777');
+        let show_all = false;
+
+        ws.onopen = () => {
+            console.log('Connected to media monitor');
+            document.getElementById('status').innerHTML = "Connected<br>\n";
+        };
+
+        document.getElementById('request-info').onclick = () => {
+            const json = JSON.stringify({ "event_name": "current_media" });
+            document.getElementById('log').innerHTML += "<p>" + json + '</p>\n';
+            ws.send(json);
+        }
+
+        document.getElementById('ping').onclick = () => {
+            const json = JSON.stringify({ "event_name": "ping" });
+            document.getElementById('log').innerHTML += "<p>" + json + '</p>\n';
+            ws.send(json);
+        }
+
+        document.getElementById('show-all').onclick = () => {
+            show_all = !show_all;
+            document.getElementById('show-all').innerText = !show_all ? "Show All Messages" : "Show Only Current Media Requests";
+        }
+
+        ws.onmessage = (event) => {
+            try {
+                const payload = JSON.parse(event.data);
+                if (show_all === false && ["position_changed", "session_init", "track_changed"].includes(payload.event_name)) {
+                    return;
+                }
+
+                document.getElementById('log').innerHTML += "<p>" + event.data + '</p>\n';
+            } catch (e) {
+                console.error('Failed to parse message:', e);
+            }
+        };
+
+        ws.onerror = (error) => {
+            console.error('WebSocket error:', error);
+            document.getElementById('status').innerHTML = "ERROR!!<br>\n";
+        };
+
+        ws.onclose = () => {
+            console.log('Disconnected from media monitor');
+            document.getElementById('status').innerHTML = "Disconnected.<br>\n";
+            // Attempt reconnect after 3 seconds
+            setTimeout(() => location.reload(), 3000);
+        };
+    </script>
+</body>
+</html>

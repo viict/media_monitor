@@ -3,6 +3,7 @@ project(MediaMonitor)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(BUILD_SHARED_LIBS OFF)
 
 find_package(Boost REQUIRED COMPONENTS system beast)
 find_package(nlohmann_json REQUIRED)
@@ -23,9 +24,10 @@ add_executable(
     src/websocket_session.hpp
 )
 
+set_property(TARGET media_monitor_cli PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 add_compile_definitions(UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
 
-target_compile_options(media_monitor_cli PRIVATE /Ox /W4 /WX /utf-8 /EHsc /MP)
+target_compile_options(media_monitor_cli PRIVATE /W4 /WX /utf-8 /EHsc /MP /MT)
 target_link_libraries(media_monitor_cli
     PRIVATE
     Boost::system
