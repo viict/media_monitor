@@ -150,6 +150,14 @@ PositionChanged=1
 - **SessionChanged** = Enable/Disable the session_changed event when the player application changes (be aware that multiple players can be active at a time and can cause this event to trigger multiple times)
 - **PositionChanged** = Enable/Disable the position_changed event triggered for every second the duration changes (be aware that depending on the player this can be skipped for few seconds or triggered milliseconds appart)
 
+## Samples
+
+- **sample.html** = simple media tracking with progress bar & duration updates
+- **sample2.html** = different style of progress bar & data updates with SVG manipulation
+- **sample3.html** = different style of progress bar & data updates with SVG manipulation
+- **sample4.html** = how to request current media information
+- **sample5.html** = how to use thumbnails in html (base64 ready image)
+
 ## Contributing
 
 ### Requirements
