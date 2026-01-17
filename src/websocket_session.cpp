@@ -5,8 +5,9 @@
 namespace MonitorMedia {
   WebSocketSession::WebSocketSession(tcp::socket socket,
                                      std::function<void(std::shared_ptr<WebSocketSession>)> onClose,
-                                     std::function<void(std::shared_ptr<WebSocketSession>)> onReady) :
-      ws_(std::move(socket)), onClose_(onClose), onReady_(onReady) {}
+                                     std::function<void(std::shared_ptr<WebSocketSession>)> onReady,
+                                     std::function<void(std::shared_ptr<WebSocketSession>, const std::string&)> onRead):
+      ws_(std::move(socket)), onClose_(onClose), onReady_(onReady), onRead_(onRead) {}
 
   void WebSocketSession::run() {
     ws_.set_option(websocket::stream_base::timeout::suggested(beast::role_type::server));
@@ -93,6 +94,11 @@ namespace MonitorMedia {
         onClose_(shared_from_this());
       }
       return;
+    }
+
+    if (onRead_) {
+      std::string payload = beast::buffers_to_string(buffer_.data());
+      onRead_(shared_from_this(), payload);
     }
 
     buffer_.consume(buffer_.size());

@@ -72,6 +72,10 @@ namespace MonitorMedia {
   }
 
   void WebSocketServer::broadcast(const std::string& message) {
+    if (!running_) {
+      return;
+    }
+
     std::lock_guard<std::mutex> lock(sessionsMutex_);
 
     auto it = sessions_.begin();
@@ -86,6 +90,10 @@ namespace MonitorMedia {
   }
 
   size_t WebSocketServer::get_sessions_count() {
+    if (!running_) {
+      return 0;
+    }
+
     return sessions_.size();
   }
 
@@ -95,6 +103,10 @@ namespace MonitorMedia {
 
   void WebSocketServer::on_disconnect(OnDisconnectCallback callback) {
     on_disconnect_ = std::move(callback);
+  }
+
+  void WebSocketServer::on_read(OnReadCallback callback) {
+    on_read_ = std::move(callback);
   }
 
   void WebSocketServer::do_accept() {
@@ -114,6 +126,11 @@ namespace MonitorMedia {
 
               if (on_connect_) {
                 on_connect_(session.get());
+              }
+            },
+            [this](auto session, const std::string& message) {
+              if (on_read_) {
+                on_read_(session.get(), message);
               }
             });
 

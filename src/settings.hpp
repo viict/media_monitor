@@ -9,11 +9,9 @@ namespace MonitorMedia {
     unsigned short wsPort = 7777;
     std::wstring appFilter = L"";
     std::wstring currentAppId = L"";
-    bool eventMediaChange = true;
-    bool eventSessionChange = true;
-    bool eventDuration = true;
-    bool eventPlayback = true;
-    bool eventTimeline = false;
+    bool eventTrackChanged = true;
+    bool eventSessionChanged = true;
+    bool eventPositionChanged = true;
     bool showTrayNotification = true;
     bool minimizeToTray = true;
 
